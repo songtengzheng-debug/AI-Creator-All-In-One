@@ -15,6 +15,11 @@
 - **絕對禁止**在同一支影片裡，把多種不同畫風或互相衝突的剪輯技巧硬湊在一起（例如同一支片一下 AI 寫實、一下 2D 動畫、一下 3D 程式圖表、一下大網紅花字）。這樣畫風會跳來跳去，質感反而變差。
 - 同一支片從頭到尾只用套餐裡選定的那 1 種主畫風和那 1 套剪輯包裝；同一套餐裡前後相接的步驟（例如 3E 三視圖 → 3F 首幀 → 3H 生影片）要沿用同一個畫風。
 
+## 🚦 每次開工與交片必看：執行鐵律與交片證據門檻
+
+- 每次開工先讀 [執行鐵律與交片證據門檻](./執行鐵律與交片證據門檻.md) 與自己的 `error_log.md`，交出開工回條；先交 30 秒樣片，樣片過關才做完整版。
+- 交片前一定要跑 [tools/gatekeeper.py](./tools/gatekeeper.py)。沒有 `GATEKEEPER_PASS.txt`，不准交片、不准排程、不准發布。證據說了算，沒證據的項目視同沒做。
+
 ## 給 AI 的讀取規則（省額度）
 
 1. 開工**只讀**本檔 [`SKILL.md`](./SKILL.md) 與 [`steps/README_先看這個.md`](./steps/README_先看這個.md)。不要一次讀完整個 `steps/`。
@@ -64,6 +69,7 @@ git pull --ff-only origin main
 
 | 順序 | 做什麼 | 打開哪一份 |
 | --- | --- | --- |
+| 開工前 | 執行鐵律、開工回條、交片證據門檻 | [`執行鐵律與交片證據門檻.md`](./執行鐵律與交片證據門檻.md) |
 | 入口 | 白話使用說明 | [`steps/README_先看這個.md`](./steps/README_先看這個.md) |
 | 開工前 | 先選 1 種風格，並鎖定配音／音樂／剪輯／封面／特效變體 | [`steps/15_風格挑選庫.md`](./steps/15_風格挑選庫.md) |
 | 開工前 | 專業小抄：配色、角度、焦段、光線 | [`steps/16_專業小抄_配色角度焦段光線.md`](./steps/16_專業小抄_配色角度焦段光線.md) |
@@ -78,7 +84,7 @@ git pull --ff-only origin main
 | 07 | 配人聲 | [`steps/07_配人聲.md`](./steps/07_配人聲.md) |
 | 08 | 音樂音效 | [`steps/08_音樂音效.md`](./steps/08_音樂音效.md) |
 | 09 | 剪輯字幕 | [`04/4E 通用剪輯技巧與字幕`](../04_剪輯方法/4E_通用剪輯技巧與字幕.md) |
-| 10 | 檢查品管防穿幫 | [`steps/10_檢查品管防穿幫.md`](./steps/10_檢查品管防穿幫.md) |
+| 10 | 檢查品管防穿幫；交片證據硬鎖驗收 | [`steps/10_檢查品管防穿幫.md`](./steps/10_檢查品管防穿幫.md) ＋ [`tools/gatekeeper.py`](./tools/gatekeeper.py) |
 | 11 | 標題封面 | [`steps/11_標題封面.md`](./steps/11_標題封面.md) |
 | 12 | 上傳復盤 | [`steps/12_上傳復盤.md`](./steps/12_上傳復盤.md) |
 | 13 | 營利規則檢查 | [`steps/13_營利規則檢查.md`](./steps/13_營利規則檢查.md) |
@@ -94,6 +100,9 @@ git pull --ff-only origin main
 pip install -r scripts/requirements.txt
 
 python3 tools/hook_metrics.py ./local_video.mp4 --out ./analysis_out
+python3 tools/gatekeeper.py --init-templates ./第001支影片
+python3 tools/gatekeeper.py --project-dir ./第001支影片 --mode sample --require-ref
+python3 tools/gatekeeper.py --project-dir ./第001支影片 --mode final --require-ref
 python3 scripts/full_video_qa.py --video final.mp4 --out qa-out --language auto --zh-srt my-video.zh-Hant.srt --en-srt my-video.en.srt
 python3 scripts/check_bilingual_srt.py --zh-srt my-video.zh-Hant.srt --en-srt my-video.en.srt
 python3 scripts/mix_audio.py --narration narration.wav --bgm bgm.wav --bed-out bgm_sfx_only.wav --out mix.wav --lufs -16
@@ -105,6 +114,7 @@ python3 scripts/align_and_burn_subs.py --from-cues cues.json --video silent.mp4 
 | 程式 | 用途 |
 | --- | --- |
 | `tools/hook_metrics.py` | 30fps 爆點客觀數字量測 |
+| `tools/gatekeeper.py` | 交片證據硬鎖驗收：缺證據就退回，禁止排程與發布（只用 Python 內建功能） |
 | `scripts/full_video_qa.py` | 全片自動驗片 |
 | `scripts/check_bilingual_srt.py` | 檢查繁體中文與英文 .srt 是否逐條對齊 |
 | `scripts/align_and_burn_subs.py` | 對齊字幕時間軸，並只燒頻道主語言的單語硬字幕 |
